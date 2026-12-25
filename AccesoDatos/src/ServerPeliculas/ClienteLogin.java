@@ -53,14 +53,20 @@ public class ClienteLogin extends JFrame {
     }
 
     private void conectar() {
-        String hostname = tfHostname.getText();
-        int puerto = Integer.parseInt(tfPuerto.getText());
+        String hostname = tfHostname.getText().trim();
+        int puerto;
+        try {
+            puerto = Integer.parseInt(tfPuerto.getText().trim());
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "El puerto debe ser un número.", "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         try {
             Socket cliente = new Socket(hostname, puerto);
             System.out.println("Conexión exitosa.");
             dispose(); // Cerrar la ventana de login
             new ClienteDatosPeli(cliente);
-        } catch (IOException ex) {
+        } catch (IOException | IllegalArgumentException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(this, "Error al conectar al servidor.", "Error", JOptionPane.ERROR_MESSAGE);
         }

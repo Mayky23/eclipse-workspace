@@ -14,8 +14,6 @@ public class ClienteDatosPeli extends JFrame {
     private ObjectOutputStream salida;
     private Socket cliente;
     
-    String nombre_pelicula; 
-    int año_pelicula, duracion_minutos, nota;
 
     public ClienteDatosPeli(Socket cliente) {
         this.cliente = cliente;
@@ -62,38 +60,40 @@ public class ClienteDatosPeli extends JFrame {
     }
 
     private void enviarPelicula() {
-    	  Pelicula pelicula = new Pelicula();
-    	  nombre_pelicula = tfNombre.getText();
-    	  pelicula.setNombre(nombre_pelicula);
+        String nombre = tfNombre.getText().trim();
+        int anio, duracion, nota;
         try {
-            salida = new ObjectOutputStream(cliente.getOutputStream());
-            try {
-            	año_pelicula = Integer.parseInt(tfAnio.getText());
-            	duracion_minutos = Integer.parseInt(tfDuracion.getText());
-            	nota = Integer.parseInt(tfNota.getText());
-            	
-            	if (año_pelicula > 0 && duracion_minutos >=20 && (nota > 0 || nota < 10) ) {
-            		pelicula.setAnio(año_pelicula);
-            		pelicula.setDuracion(duracion_minutos);
-            		pelicula.setNota(nota);
-            		salida.writeObject(pelicula);
-            	} else {
-            	pelicula.setNombre("La pelicula insertada no existe, te joés, perrón.");
-            	}
-            	
-            
-                System.out.println("Pelicula enviada: " + pelicula);
-                JOptionPane.showMessageDialog(this, "Película enviada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-                limpiarCampos();
-            } catch (NumberFormatException nfe) {
-            	JOptionPane.showMessageDialog(this,  "Por favor, inserte valores válidos para el año de lanzamiento,"
-            			+ "duración y la nota", "Datos inválidos" , JOptionPane.INFORMATION_MESSAGE);
+            anio = Integer.parseInt(tfAnio.getText().trim());
+            duracion = Integer.parseInt(tfDuracion.getText().trim());
+            nota = Integer.parseInt(tfNota.getText().trim());
+        } catch (NumberFormatException nfe) {
+            avisar("El año, la duración y la nota deben ser números enteros.");
+            return;
+        }
+        if (nombre.isEmpty() || anio <= 0 || duracion < 20 || nota < 1 || nota > 10) {
+            avisar("Escribe el nombre, un año válido, una duración de al menos 20 minutos y una nota del 1 al 10.");
+            return;
+        }
+
+        Pelicula pelicula = new Pelicula(nombre, anio, duracion, nota);
+        try {
+            // Un solo flujo por conexión: así se pueden enviar varias películas seguidas
+            if (salida == null) {
+                salida = new ObjectOutputStream(cliente.getOutputStream());
             }
-         
+            salida.writeObject(pelicula);
+            salida.flush();
+            System.out.println("Pelicula enviada: " + pelicula);
+            JOptionPane.showMessageDialog(this, "Película enviada exitosamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            limpiarCampos();
         } catch (IOException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(this, "Error al enviar la película.", "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void avisar(String mensaje) {
+        JOptionPane.showMessageDialog(this, mensaje, "Datos inválidos", JOptionPane.WARNING_MESSAGE);
     }
 
     private void limpiarCampos() {
