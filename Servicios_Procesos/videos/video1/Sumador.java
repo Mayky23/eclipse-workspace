@@ -11,7 +11,7 @@ public class Sumador {
 
 	public static int sumar(int numerol, int numero2) {
 		int suma = 0;
-		for (int i = numerol; i < numero2; i++) {
+		for (int i = numerol; i <= numero2; i++) {
 			suma += i;
 		}
 		return suma;
