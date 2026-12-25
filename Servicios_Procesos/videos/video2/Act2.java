@@ -23,7 +23,7 @@ public class Act2 {
 		numero2 = teclado.nextInt();
 		try {
 			int estado_ejecucion = ejecutarClaseProceso(Sumador2.class, numero1, numero2);
-			if (estado_ejecucion <= 0) {
+			if (estado_ejecucion == 0) {
 				System.out.println("Proceso ejecutado correctamente.");
 			} else {
 				System.out.println("Error ejecutando el proceso.");
