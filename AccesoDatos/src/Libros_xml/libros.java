@@ -22,7 +22,7 @@ public class libros {
 	public static void main(String[] args) throws SAXException, ParserConfigurationException, XPathExpressionException, IOException {
 	    try {
 	        // Ruta del archivo XML que deseas analizar
-	        File rutaxml = new File(System.getProperty("user.dir") + "\\src\\Libros_xml\\book.xml");
+	        File rutaxml = new File("src/Libros_xml/book.xml");
 
 	        // Configura el parser XML
 	        DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
