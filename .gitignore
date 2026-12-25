@@ -8,10 +8,7 @@ tmp/
 *.swp
 *~.nib
 local.properties
-.settings/
 .loadpath
-.classpath
-.project
 .factorypath
 .apt_generated/
 
