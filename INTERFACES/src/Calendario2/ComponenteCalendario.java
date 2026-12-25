@@ -4,7 +4,8 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
 import java.time.LocalDate;
-import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ComponenteCalendario extends JPanel {
 
@@ -14,6 +15,7 @@ public class ComponenteCalendario extends JPanel {
     private JButton botonAnterior; // Botón para retroceder un mes
     private JButton botonSiguiente; // Botón para avanzar un mes
     private JPanel panelDias;
+    private JPanel panelBotones; // Panel con los botones para cambiar de mes
     private JButton[][] botonesDias; // Array de botones para los días del mes
     private int mesActual;
     private int añoActual;
@@ -28,12 +30,15 @@ public class ComponenteCalendario extends JPanel {
 
     private String[] days = {"Lun", "Mar", "Mie", "Jue", "Vie", "Sab", "Dom"};
 
+    // Recordatorios de cada día. Se pierden al cerrar el programa.
+    private final Map<LocalDate, String> recordatorios = new HashMap<>();
+
 
     public ComponenteCalendario() {
     	
         // Inicialización del mes y año actual
         LocalDate today = LocalDate.now();
-        this.mesActual = today.getMonthValue() - 1;
+        this.mesActual = today.getMonthValue();
         this.añoActual = today.getYear();
 
         // Configuración del diseño del panel
@@ -60,7 +65,7 @@ public class ComponenteCalendario extends JPanel {
         add(panelDiasMesAnio, BorderLayout.NORTH);
 
         // Configuración de los botones anterior y siguiente
-        JPanel panelBotones = new JPanel(new GridLayout(1, 3));
+        panelBotones = new JPanel(new GridLayout(1, 3));
         panelBotones.setBackground(Color.WHITE);
         botonAnterior = new JButton("Mes Anterior");
         botonAnterior.setBackground(new Color(100, 149, 237));
@@ -128,11 +133,9 @@ public class ComponenteCalendario extends JPanel {
         etiquetaMes.setText(months[mesActual] + " " + añoActual);
 
         // Configuración del calendario
-        Calendar cal = Calendar.getInstance();
-        cal.set(añoActual, mesActual, 1);
-        cal.setFirstDayOfWeek(Calendar.MONDAY);
-        int primerDia = cal.get(Calendar.DAY_OF_WEEK);
-        int numeroDias = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
+        LocalDate primero = LocalDate.of(añoActual, mesActual, 1);
+        int huecos = primero.getDayOfWeek().getValue() - 1; // Días vacíos antes del 1: 0 si cae en lunes, 6 si cae en domingo
+        int numeroDias = primero.lengthOfMonth();
 
      // Limpiar panel de días
         panelDias.removeAll();
@@ -144,7 +147,7 @@ public class ComponenteCalendario extends JPanel {
         	
             for (int j = 0; j < 7; j++) { // recorrer las columnas
             	
-                if (i == 0 && j < primerDia - 1) { // Condición para los días anteriores al primer día del mes
+                if (i == 0 && j < huecos) { // Condición para los días anteriores al primer día del mes
                     JButton botonVacio = new JButton(""); //  botón vacío
                     botonVacio.setEnabled(false); // Deshabilitar botón vacío
                     botonVacio.setBackground(Color.WHITE); 
@@ -155,6 +158,9 @@ public class ComponenteCalendario extends JPanel {
                     JButton botonDia = new JButton(String.valueOf(dia)); // Creación botón con número de día
                     botonDia.addActionListener(e -> mostrarPanelHoras(finalDia)); // acción al botón del dia para mostrar el panel de horas
                     botonDia.setRolloverEnabled(false); // Deshabilitar accion mouse
+                    if (recordatorios.containsKey(LocalDate.of(añoActual, mesActual, dia))) {
+                        botonDia.setBackground(Color.ORANGE); // Los días con recordatorio se ven en naranja
+                    }
                     panelDias.add(botonDia); // Agregar el botón al panel de días
                     dia++; // Incrementar el día
                     
@@ -174,6 +180,7 @@ public class ComponenteCalendario extends JPanel {
 
  // Método para mostrar el panel de horas
     private void mostrarPanelHoras(int dia) {
+        LocalDate fecha = LocalDate.of(añoActual, mesActual, dia);
         panelDias.setVisible(false); // Ocultar el panel de días
 
         JPanel panelHoras = new JPanel(new GridLayout(8, 3)); // panel con una disposición de 8 filas y 3 columnas
@@ -203,13 +210,20 @@ public class ComponenteCalendario extends JPanel {
         campoRecordatorio.setFont(new Font("Arial", Font.PLAIN, 16)); 
         JScrollPane scrollPane = new JScrollPane(campoRecordatorio); // panel dcon desplazamiento
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS); // desplazamiento vertical
-        campoRecordatorio.setText(""); // texto por defecto vacío
+        campoRecordatorio.setText(recordatorios.getOrDefault(fecha, "")); // recordatorio guardado de ese día, si lo hay
 
         JButton botonEstablecerRecordatorio = new JButton("Establecer Recordatorio"); // botón para establecer el recordatorio
         botonEstablecerRecordatorio.setVisible(true); // Hacer visible el botón de establecer recordatorio
 
         botonEstablecerRecordatorio.addActionListener(e -> {
-            JOptionPane.showMessageDialog(this, "Recordatorio guardado", "Mensaje", JOptionPane.INFORMATION_MESSAGE); // Mostrar un mensaje de diálogo al establecer el recordatorio
+            String texto = campoRecordatorio.getText().trim();
+            if (texto.isEmpty()) {
+                recordatorios.remove(fecha);
+                JOptionPane.showMessageDialog(this, "Recordatorio borrado", "Mensaje", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                recordatorios.put(fecha, texto);
+                JOptionPane.showMessageDialog(this, "Recordatorio guardado", "Mensaje", JOptionPane.INFORMATION_MESSAGE);
+            }
         });
 
         botonAtras = new JButton("Atrás"); // botón retroceder
@@ -227,8 +241,7 @@ public class ComponenteCalendario extends JPanel {
         panelPrincipal.add(panelHoras, BorderLayout.CENTER);
         panelPrincipal.add(panelRecordatorio, BorderLayout.SOUTH); 
 
-        botonAnterior.setVisible(false); // Ocultar el botón anterior
-        botonSiguiente.setVisible(false); // Ocultar el botón siguiente
+        panelBotones.setVisible(false); // Ocultar los botones de mes: si no, tapan el botón Atrás
         botonAtras.addActionListener(e -> volverAlCalendario()); // Agregar acción botón atras para volver al calendario principal
         add(botonAtras, BorderLayout.SOUTH); 
         add(panelPrincipal, BorderLayout.CENTER);
@@ -243,10 +256,13 @@ public class ComponenteCalendario extends JPanel {
         remove(panelPrincipal); // Eliminar el panel principal
         panelDias.setVisible(true); // Hacer visible el panel de días
 
-        botonAnterior.setVisible(true); // Hacer visible el botón anterior
-        botonSiguiente.setVisible(true); // Hacer visible el botón siguiente
+        panelBotones.setVisible(true); // Hacer visibles los botones de mes
 
         remove(botonAtras); // Eliminar el botón de retroceso
+        // Volver a colocar lo que tapaban el panel de horas y el botón Atrás
+        add(panelDias, BorderLayout.CENTER);
+        add(panelBotones, BorderLayout.SOUTH);
+        actualizarCalendario(); // Marcar los días con recordatorio
 
         revalidate(); // Validar el diseño del panel
         repaint(); // Volver a pintar el panel

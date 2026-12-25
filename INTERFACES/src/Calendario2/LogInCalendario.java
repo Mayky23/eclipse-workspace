@@ -13,7 +13,6 @@ import java.awt.Font;
 import javax.swing.JButton;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
-import java.io.File;
 
 public class LogInCalendario extends JFrame {
 
@@ -76,6 +75,8 @@ public class LogInCalendario extends JFrame {
                 pwd = String.copyValueOf(passwordField_contraseña.getPassword());
                 if (user.equals("admin") && pwd.equals("1234")) {
                     JOptionPane.showMessageDialog(null, "Usuario y contraseña correctos... accediendo");
+                    dispose();
+                    abrirCalendario();
                 } else {
                     JOptionPane.showMessageDialog(null, "El usuario o contraseña es incorrecto");
                 }
@@ -100,14 +101,7 @@ public class LogInCalendario extends JFrame {
         JButton btn_fecha = new JButton("FECHA");
         btn_fecha.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                try {
-                    File file = new File(getClass().getClassLoader().getResource("CALENDARIO.jar").getFile());
-                    if (file.exists()) {
-                        Runtime.getRuntime().exec("java -jar " + file.getAbsolutePath());
-                    }
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
+                abrirCalendario();
             }
         });
         btn_fecha.setFont(new Font("Arial Black", Font.PLAIN, 15));
@@ -115,6 +109,12 @@ public class LogInCalendario extends JFrame {
         btn_fecha.setBounds(10, 124, 181, 31);
         panel_base.add(btn_fecha);
     }
+
+    private static void abrirCalendario() {
+        JFrame ventana = new JFrame("Calendario");
+        ventana.setSize(800, 636);
+        ventana.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        ventana.getContentPane().add(new ComponenteCalendario());
+        ventana.setVisible(true);
+    }
 }
-
-
