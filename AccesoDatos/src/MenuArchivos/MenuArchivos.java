@@ -28,7 +28,9 @@ public class MenuArchivos {
             System.out.println("**************************************");
             System.out.println("Seleccione una opción:");
 
-            int opcion = scanner.nextInt();
+            // Se lee la línea entera para admitir nombres con espacios y no fallar si no es un número
+            String linea = scanner.nextLine().trim();
+            int opcion = linea.matches("\\d{1,3}") ? Integer.parseInt(linea) : 0;
 
             switch (opcion) {
                 case 1:
@@ -52,7 +54,7 @@ public class MenuArchivos {
                 case 7:
                     System.out.println("Saliendo del programa.");
                     scanner.close();
-                    break;
+                    return;
                 default:
                     System.out.println("Opción no válida. Por favor, elija una opción válida.");
             }
@@ -62,7 +64,7 @@ public class MenuArchivos {
     private static void crearArchivo(Scanner scanner) {
         
     System.out.println("Ingrese el nombre del archivo a crear:");
-    String nombreArchivo = scanner.next();
+    String nombreArchivo = scanner.nextLine().trim();
 
     try {
         File archivo = new File(nombreArchivo);
@@ -80,10 +82,10 @@ public class MenuArchivos {
     private static void moverArchivo(Scanner scanner) {
        
     System.out.println("Ingrese el nombre del archivo a mover:");
-    String nombreArchivo = scanner.next();
+    String nombreArchivo = scanner.nextLine().trim();
 
     System.out.println("Ingrese la nueva ubicación del archivo:");
-    String nuevaUbicacion = scanner.next();
+    String nuevaUbicacion = scanner.nextLine().trim();
 
     File archivo = new File(nombreArchivo);
     File nuevaUbicacionDir = new File(nuevaUbicacion);
@@ -108,7 +110,7 @@ public class MenuArchivos {
 
     private static void eliminarArchivo(Scanner scanner) {
         System.out.println("Ingrese el nombre del archivo a eliminar:");
-    String nombreArchivo = scanner.next();
+    String nombreArchivo = scanner.nextLine().trim();
 
     File archivo = new File(nombreArchivo);
 
@@ -125,15 +127,16 @@ public class MenuArchivos {
 
     private static void añadirInfoArchivo(Scanner scanner) {
     System.out.println("Ingrese el nombre del archivo al que desea añadir información:");
-    String nombreArchivo = scanner.next();
+    String nombreArchivo = scanner.nextLine().trim();
 
     System.out.println("Ingrese la información que desea añadir:");
-    String informacion = scanner.next();
+    String informacion = scanner.nextLine().trim();
 
     try {
-        FileWriter writer = new FileWriter(nombreArchivo, true); // Abre el archivo en modo de escritura al final.
-        writer.write(informacion);
-        writer.close();
+        // Abre el archivo en modo de escritura al final y lo cierra solo
+        try (FileWriter writer = new FileWriter(nombreArchivo, true)) {
+            writer.write(informacion + System.lineSeparator());
+        }
         System.out.println("Información añadida exitosamente al archivo.");
     } catch (IOException e) {
         System.out.println("Error al añadir información al archivo");
@@ -142,7 +145,7 @@ public class MenuArchivos {
 
 private static void consultarInfoArchivo(Scanner scanner) {
     System.out.println("Ingrese el nombre del archivo del que desea consultar información");
-    String nombreArchivo = scanner.next();
+    String nombreArchivo = scanner.nextLine().trim();
 
     try {
         File archivo = new File(nombreArchivo);
@@ -163,7 +166,7 @@ private static void consultarInfoArchivo(Scanner scanner) {
 
     private static void crearDirectorio(Scanner scanner) {
         System.out.println("Ingrese el nombre del directorio a crear");
-        String nombreDirectorio = scanner.next();
+        String nombreDirectorio = scanner.nextLine().trim();
 
         File directorio = new File(nombreDirectorio);
 
