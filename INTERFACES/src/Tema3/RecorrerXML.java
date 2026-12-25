@@ -39,10 +39,10 @@ public class RecorrerXML extends JFrame {
 
         try {
             // Cargar el archivo XML
-            File xmlFile = new File("C:\\Users\\AlumnoT\\eclipse-workspace\\INTERFACES\\src\\Tema3\\Tabla.xml");
+            InputStream xml = getClass().getResourceAsStream("Tabla.xml"); // Está junto a esta clase
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-            Document doc = dBuilder.parse(xmlFile);
+            Document doc = dBuilder.parse(xml);
             doc.getDocumentElement().normalize();
 
             // Obtener la lista de nodos del departamento
