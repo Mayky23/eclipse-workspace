@@ -86,6 +86,19 @@ public class ConvertirDivisas extends JFrame {
 
     private void abrirConversor(String pais) {
         ConversorDivisas conversor = new ConversorDivisas();
+        // Al cerrar el conversor se vuelve a esta ventana, en vez de cerrar el programa
+        conversor.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        switch (pais) {
+            case "Marruecos":
+                conversor.elegirMoneda("Dirhams");
+                break;
+            case "China":
+                conversor.elegirMoneda("Yuanes");
+                break;
+            case "EEUU":
+                conversor.elegirMoneda("Dólares");
+                break;
+        }
         conversor.setVisible(true);
     }
 }

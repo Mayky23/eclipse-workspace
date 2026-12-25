@@ -22,9 +22,11 @@ public class ConversorDivisas extends JFrame {
     private JComboBox<String> cmbMonedaDestino;
     private JLabel lblResultado;
 
+    // Tasas de ejemplo: no se actualizan
     private double tasaEuroDolar = 1.18;
     private double tasaEuroYen = 130.5;
     private double tasaEuroDirham = 10.90; // Tasa de cambio de Euro a Dirham
+    private double tasaEuroYuan = 7.80; // Tasa de cambio de Euro a Yuan
 
     public static void main(String[] args) {
         EventQueue.invokeLater(new Runnable() {
@@ -48,12 +50,12 @@ public class ConversorDivisas extends JFrame {
         setContentPane(contentPane);
         contentPane.setLayout(null);
 
-        JLabel lblPregunta = new JLabel("Elige la moneda que desea convertir a Euros");
+        JLabel lblPregunta = new JLabel("Elige la moneda a la que quieres convertir");
         lblPregunta.setFont(new Font("Arial", Font.BOLD, 14));
         lblPregunta.setBounds(38, 10, 326, 20);
         contentPane.add(lblPregunta);
 
-        cmbMonedaDestino = new JComboBox<String>(new String[] { "--", "Dólares", "Yenes", "Dirhams" });
+        cmbMonedaDestino = new JComboBox<String>(new String[] { "--", "Dólares", "Yenes", "Dirhams", "Yuanes" });
         cmbMonedaDestino.setFont(new Font("Arial", Font.BOLD, 12));
         cmbMonedaDestino.setBounds(38, 40, 120, 23);
         contentPane.add(cmbMonedaDestino);
@@ -100,25 +102,40 @@ public class ConversorDivisas extends JFrame {
         contentPane.add(btnLlamar);
     }
 
-    private void convertirDivisa() {
-        double cantidad = Double.parseDouble(txtCantidad.getText());
-        double resultado = 0.0;
+    // Deja elegida una moneda de la lista
+    public void elegirMoneda(String moneda) {
+        cmbMonedaDestino.setSelectedItem(moneda);
+    }
 
-        switch (cmbMonedaDestino.getSelectedIndex()) {
-            case 0: // Euros
-                resultado = cantidad;
-                break;
-            case 1: // Dólares
-                resultado = cantidad * tasaEuroDolar;
-                break;
-            case 2: // Yenes
-                resultado = cantidad * tasaEuroYen;
-                break;
-            case 3: // Dirhams
-                resultado = cantidad * tasaEuroDirham;
-                break;
+    private void convertirDivisa() {
+        double cantidad;
+        try {
+            // Se admite la coma como separador decimal
+            cantidad = Double.parseDouble(txtCantidad.getText().trim().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            lblResultado.setText("Escribe una cantidad válida, por ejemplo 25,50");
+            return;
         }
 
-        lblResultado.setText("Resultado: " + resultado + " " + cmbMonedaDestino.getSelectedItem());
+        double tasa;
+        switch (cmbMonedaDestino.getSelectedIndex()) {
+            case 1: // Dólares
+                tasa = tasaEuroDolar;
+                break;
+            case 2: // Yenes
+                tasa = tasaEuroYen;
+                break;
+            case 3: // Dirhams
+                tasa = tasaEuroDirham;
+                break;
+            case 4: // Yuanes
+                tasa = tasaEuroYuan;
+                break;
+            default:
+                lblResultado.setText("Elige una moneda");
+                return;
+        }
+
+        lblResultado.setText(String.format("Resultado: %.2f %s", cantidad * tasa, cmbMonedaDestino.getSelectedItem()));
     }
 }
