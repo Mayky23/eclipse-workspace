@@ -49,6 +49,7 @@ public class SSLservidor {
         KeyStore keyStore = KeyStore.getInstance("JKS");
         keyStore.load(new FileInputStream(
                 "src" + File.separator
+                        + "Cipher" + File.separator
                         + "certificados" + File.separator
                         + "servidor" + File.separator
                         + "serverKey.jks"),
@@ -60,6 +61,7 @@ public class SSLservidor {
         KeyStore trustedStore = KeyStore.getInstance("JKS");
         trustedStore.load(new FileInputStream(
                 "src" + File.separator
+                        + "Cipher" + File.separator
                         + "certificados" + File.separator
                         + "servidor" + File.separator
                         + "serverTrustedCerts.jks"),
