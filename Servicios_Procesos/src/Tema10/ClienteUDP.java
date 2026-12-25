@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
 import java.util.Random;
 
 public class ClienteUDP {
@@ -32,9 +34,11 @@ public class ClienteUDP {
 
          // Crea un socket UDP
             DatagramSocket socketUDP = new DatagramSocket();
+            // UDP no avisa si no hay nadie al otro lado: sin límite, esperaría para siempre
+            socketUDP.setSoTimeout(5000);
 
             // Convierte el mensaje a un array de bytes
-            byte[] mensaje = mensajeenviar.getBytes();
+            byte[] mensaje = mensajeenviar.getBytes(StandardCharsets.UTF_8);
 
             // Obtiene la IP del servidor
             InetAddress hostServidor = InetAddress.getByName(HOST);
@@ -54,10 +58,12 @@ public class ClienteUDP {
             socketUDP.receive(respuesta);
 
             // Imprimir la respuesta del servidor
-            System.out.println("Respuesta: " + new String(respuesta.getData()).trim());
+            System.out.println("Respuesta: " + new String(respuesta.getData(), 0, respuesta.getLength(), StandardCharsets.UTF_8));
 
             // Cerrar el socket UDP
             socketUDP.close();
+        } catch (SocketTimeoutException e) {
+            System.out.println("El servidor no responde.");
         } catch (IOException e) {
         	
             // Manejar excepciones en caso de error

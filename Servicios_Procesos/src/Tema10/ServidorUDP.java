@@ -3,6 +3,7 @@ package Tema10;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.nio.charset.StandardCharsets;
 
 public class ServidorUDP {
     private static final int PUERTO = 6789;
@@ -33,15 +34,15 @@ public class ServidorUDP {
                 socketUDP.receive(peticion);
 
                 // Obtener la información del cliente
-                String mensajeRecibido = new String(peticion.getData());
+                String mensajeRecibido = new String(peticion.getData(), 0, peticion.getLength(), StandardCharsets.UTF_8);
                 System.out.println("Datagrama recibido del host: " + peticion.getAddress());
                 System.out.println("Desde el puerto remoto: " + peticion.getPort());
                 System.out.println("Con el mensaje: " + mensajeRecibido);
 
                 // Construir el DatagramPacket para enviar la respuesta
                 String mensajeRespuesta = "Hola Cliente " + mensajeRecibido;
-                DatagramPacket respuesta = new DatagramPacket(mensajeRespuesta.getBytes(),
-                        mensajeRespuesta.length(), peticion.getAddress(), peticion.getPort());
+                byte[] datos = mensajeRespuesta.getBytes(StandardCharsets.UTF_8);
+                DatagramPacket respuesta = new DatagramPacket(datos, datos.length, peticion.getAddress(), peticion.getPort());
 
                 // Enviar la respuesta al cliente
                 socketUDP.send(respuesta);
