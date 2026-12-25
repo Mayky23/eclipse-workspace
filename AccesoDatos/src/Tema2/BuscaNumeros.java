@@ -1,40 +1,42 @@
 package Tema2;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
+import java.io.Reader;
 import java.io.StreamTokenizer;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
-public class BuscaNumeros{
+/*
+ * Busca en un archivo las edades: los números que van seguidos de la palabra "años".
+ * El archivo se indica al ejecutar el programa; si no, se usa lista.html.
+ */
+public class BuscaNumeros {
     public static void main(String[] args) {
-        try {
-            // Ruta del archivo que deseas analizar
-            String rutaArchivo = "C:\\Users\\AlumnoT\\Desktop\\lista.html";
+        String rutaArchivo = args.length > 0 ? args[0] : "lista.html";
 
-            // Crea un objeto FileReader para abrir el archivo
-            FileReader archivo = new FileReader(rutaArchivo);
-
-            // Crea un objeto StreamTokenizer para analizar el contenido del archivo
-            StreamTokenizer tokenizer = new StreamTokenizer(new BufferedReader(archivo));
+        // El archivo se cierra solo al salir del try
+        try (Reader archivo = Files.newBufferedReader(Paths.get(rutaArchivo))) {
+            StreamTokenizer tokenizer = new StreamTokenizer(archivo);
 
             // Define los caracteres que serán considerados números
             tokenizer.parseNumbers();
+            // Por defecto, / empieza un comentario y las comillas un texto: en un HTML se saltaría media línea
+            tokenizer.ordinaryChar('/');
+            tokenizer.ordinaryChar('"');
+            tokenizer.ordinaryChar('\'');
 
-         // Recorre el documento en busca de edades (números) siempre y cuando tenga detrás la palabra "años"
+            // Recuerda si el token anterior era un número: así "3 25 años" encuentra el 25
+            boolean anteriorEsNumero = false;
+            double anterior = 0;
             while (tokenizer.nextToken() != StreamTokenizer.TT_EOF) {
-                // Verifica si el token actual es un número y si el siguiente token es una palabra "años"
-                if (tokenizer.ttype == StreamTokenizer.TT_NUMBER && tokenizer.nextToken() == StreamTokenizer.TT_WORD && tokenizer.sval.equals("años")) {
-                    // Cumple la condición, significa que hemos encontrado una edad seguida de la palabra "años"
-                    int edad = (int) tokenizer.nval;
-                    System.out.println("Edad encontrada: " + edad);
+                if (anteriorEsNumero && tokenizer.ttype == StreamTokenizer.TT_WORD && tokenizer.sval.equals("años")) {
+                    System.out.println("Edad encontrada: " + (int) anterior);
                 }
+                anteriorEsNumero = tokenizer.ttype == StreamTokenizer.TT_NUMBER;
+                anterior = tokenizer.nval;
             }
-
-
-            // Cierra el archivo después de usarlo
-            archivo.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            System.err.println("No se puede leer " + rutaArchivo + ": " + e);
         }
     }
 }
