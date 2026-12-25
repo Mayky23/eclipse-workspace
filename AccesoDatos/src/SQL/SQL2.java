@@ -18,7 +18,7 @@ public void insertarRegistro(String nombre, int edad){
         //Creamos la consulta SQL para insertar en BBDD
 
         //TODO -------------------------------------------------------------------------------------------------------
-        String sql = "INSERT INTO usuarios VALUES (?, ?)"; //Debemos realizar una sentencia sql válida en la que los valores a añadir aparezcan como ?
+        String sql = "INSERT INTO usuarios (nombre, edad) VALUES (?, ?)"; //Debemos realizar una sentencia sql válida en la que los valores a añadir aparezcan como ?
         //------------------------------------------------------------------------------------------------------------
 
         //Creamos el objeto PreparedSteatement responsable de la ejecución de la consulta
@@ -103,7 +103,7 @@ public void eliminarRegistro(int id){
         connection.close();
 
     } catch (SQLException e){
-        System.err.println("Error al insertar el registro: " + e.getMessage());
+        System.err.println("Error al eliminar el registro: " + e.getMessage());
     }
 }
 
@@ -154,7 +154,7 @@ public void modificarDatos(int id, String nombre, int edad){
         connection.close();
 
     } catch (SQLException e){
-        System.err.println("Error al insertar el registro: " + e.getMessage());
+        System.err.println("Error al modificar el registro: " + e.getMessage());
     }
 }
 }
