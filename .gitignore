@@ -1,1 +1,25 @@
-/.metadata/
+# Eclipse / workspace
+.metadata/
+.recommenders/
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.settings/
+.loadpath
+.classpath
+.project
+.factorypath
+.apt_generated/
+
+# Build
+target/
+build/
+*.class
+
+# Sistema
+.DS_Store
+Thumbs.db
