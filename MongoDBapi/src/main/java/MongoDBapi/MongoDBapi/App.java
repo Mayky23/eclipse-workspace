@@ -1,6 +1,8 @@
 package MongoDBapi.MongoDBapi;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import org.bson.Document;
 import com.mongodb.MongoClient;
@@ -18,12 +20,16 @@ public class App {
         // Acceder a la base de datos
         MongoDatabase database = mongo.getDatabase("animales");
 
+        List<String> colecciones = new ArrayList<>();
         for (String name : database.listCollectionNames()) {
             System.out.println(name);
+            colecciones.add(name);
         }
 
-        // Crear colección
-         database.createCollection("mamiferos");
+        // Crear colección, si no existe de una ejecución anterior
+        if (!colecciones.contains("mamiferos")) {
+            database.createCollection("mamiferos");
+        }
 
         MongoCollection<Document> mamiferos = database.getCollection("mamiferos");
 
@@ -34,7 +40,9 @@ public class App {
         }
 
         // Crear una nueva colección
-        database.createCollection("reptiles");
+        if (!colecciones.contains("reptiles")) {
+            database.createCollection("reptiles");
+        }
 
         MongoCollection<Document> reptiles = database.getCollection("reptiles");
 
