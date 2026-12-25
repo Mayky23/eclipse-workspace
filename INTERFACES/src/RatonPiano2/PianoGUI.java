@@ -43,7 +43,7 @@ public class PianoGUI extends JFrame implements ActionListener {
         panel_imagen.setLayout(new GridLayout(1, 1, 0, 0));
 
         tapaPiano = new JLabel("");
-        tapaPiano.setIcon(new ImageIcon("C:\\Users\\AlumnoT\\eclipse-workspace\\INTERFACES\\src\\RatonPiano2\\tapapiano.jpg")); // Establecer la imagen del piano
+        tapaPiano.setIcon(new ImageIcon(getClass().getResource("tapapiano.jpg"))); // Establecer la imagen del piano
         tapaPiano.setHorizontalAlignment(SwingConstants.CENTER); 
         panel_imagen.add(tapaPiano); 
 
