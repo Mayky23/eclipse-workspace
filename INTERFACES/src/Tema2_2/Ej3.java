@@ -9,6 +9,7 @@ import java.util.Random;
 public class Ej3 extends JFrame {
 
     private static final long serialVersionUID = 1L;
+    private grada_vip vips;
 
     public Ej3() {
         setTitle("VENTA DE ENTRADAS");
@@ -115,7 +116,10 @@ public class Ej3 extends JFrame {
         JButton btn_vip = new JButton("VIP");
         btn_vip.addActionListener(new ActionListener() {
         	public void actionPerformed(ActionEvent e) {
-        		grada_vip vips = new grada_vip();
+        		// Siempre la misma ventana: si no, los asientos cambiarían cada vez
+        		if (vips == null) {
+        			vips = new grada_vip();
+        		}
         		vips.setVisible(true);
         	
         		
@@ -164,7 +168,6 @@ public class Ej3 extends JFrame {
             });
 
             // Agrega el botón al panel de grada
-            panel_grada.add(boton);
         }
 
       }

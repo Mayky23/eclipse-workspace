@@ -70,6 +70,7 @@ public class grada_vip extends JDialog {
         JButton okButton = new JButton("OK");
         okButton.addActionListener(new ActionListener() {
         	public void actionPerformed(ActionEvent e) {
+        		setVisible(false);
         	}
         });
         okButton.setActionCommand("OK");
@@ -79,7 +80,7 @@ public class grada_vip extends JDialog {
         JButton cancelButton = new JButton("Cancel");
         cancelButton.addActionListener(new ActionListener() {
         	public void actionPerformed(ActionEvent e) {
-        		System.exit(0);
+        		setVisible(false); // Solo cierra esta ventana, no el programa
         	}
         });
         cancelButton.setActionCommand("Cancel");
