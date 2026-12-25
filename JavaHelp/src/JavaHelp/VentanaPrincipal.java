@@ -101,14 +101,14 @@ public class VentanaPrincipal extends JFrame {
     private void showHelp() {
         // Cargar el archivo de configuración de JavaHelp
         try {
-            File fichero = new File("C:\\Users\\AlumnoT\\eclipse-workspace\\JavaHelp\\help\\help_set.hs");
+            File fichero = new File("help/help_set.hs");
             java.net.URL hsURL = fichero.toURI().toURL();
             HelpSet helpSet = new HelpSet(getClass().getClassLoader(), hsURL);
             HelpBroker helpBroker = helpSet.createHelpBroker();
 
             // Mostrar la ayuda
             helpBroker.enableHelpOnButton(itemAyuda, "aplicacion", helpSet);
-            helpBroker.enableHelpKey(contentPane, "main", helpSet);
+            helpBroker.enableHelpKey(getRootPane(), "ventana_principal", helpSet);
 
         } catch (Exception e) {
             e.printStackTrace();
